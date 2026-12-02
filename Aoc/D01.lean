@@ -1,10 +1,5 @@
-import Std.Data.HashMap
-
-def count [BEq α] [Hashable α] : List α → Std.HashMap α Nat :=
-  let rec helper (m : Std.HashMap α Nat)
-    | [] => m
-    | x :: rest => helper (m.insert x (1 + m.getD x 0)) rest
-  helper ∅
+import Aoc.Utils
+open Aoc.Utils (count)
 
 def solve (s : String) : Option (Nat × Nat) := do
   let a ← (s.trimAscii.lines.mapM String.Slice.toNat?).toList
