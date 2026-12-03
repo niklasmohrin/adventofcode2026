@@ -4,7 +4,13 @@ version = "0.1.0"
 lean_exe = [
     { name = "d01", root = "Aoc.D01" },
     { name = "d02", root = "Aoc.D02" },
+    { name = "d03", root = "Aoc.D03" },
 ]
 
 [[lean_lib]]
 name = "Aoc"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
