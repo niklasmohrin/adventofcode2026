@@ -6,6 +6,7 @@ lean_exe = [
     { name = "d02", root = "Aoc.D02" },
     { name = "d03", root = "Aoc.D03" },
     { name = "d04", root = "Aoc.D04" },
+    { name = "d05", root = "Aoc.D05" },
 ]
 
 [[lean_lib]]

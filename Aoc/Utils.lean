@@ -7,6 +7,9 @@ public import Mathlib.LinearAlgebra.Matrix.Defs
 public def Nat.toFin? (i n : Nat) : Option (Fin n) :=
   if h : i < n then some ⟨i, h⟩ else none
 
+public def List.replaceAll [BEq α] (l : List α) (a b : α) : List α :=
+  l.map fun e => if e == a then b else e
+
 namespace Aoc.Utils
 
 public def count [BEq α] [Hashable α] : List α → Std.HashMap α Nat :=
