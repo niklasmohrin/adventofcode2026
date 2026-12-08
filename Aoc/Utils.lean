@@ -27,3 +27,40 @@ def parse_grid (s : String) : Option ((h : Nat) × (w : Nat) × Grid h w) :=
     some ⟨h, lines[0].size, Matrix.of fun y x ↦ decide (lines[y][x]'(by rw[hw y]; exact x.prop) = '#')⟩
   else
     none
+
+namespace Gauss
+
+abbrev Equation (n : Nat) := Vector Rat n × Rat
+
+namespace Equation
+
+def pop (e : Equation n) : Equation (n - 1) := (e.1.pop, e.2)
+
+def reduce (h : n ≠ 0) (p q : Equation n) : Equation (n - 1) := (q - ((q.1[n-1] / p.1[n-1]) • p)).pop
+
+def solve_last (h : n ≠ 0) (e : Equation n) (s : Fin (n - 1) → Rat) : Rat := (e.2 - (List.finRange (n - 1) |>.map fun i => e.1[i] * s i).sum) / e.1[n-1]
+
+end Equation
+
+def gaussian_elimination (system : Array (Equation n)) : Option (Vector Rat n) := do
+  if h : n = 0 then
+    if system.all (·.2 == 0) then
+      some 0
+    else
+      none
+  else
+    if let some eq := system.find? (·.1[n-1] ≠ 0) then
+      let s ← gaussian_elimination <| system.map (eq.reduce h) |>.filter (· ≠ 0)
+      let sn := eq.solve_last h s.get
+      some <| (s.push sn).cast <| Nat.succ_pred_eq_of_ne_zero h
+    else
+      let s ← gaussian_elimination (system.map .pop)
+      some <| (s.push 0).cast <| Nat.succ_pred_eq_of_ne_zero h
+
+example : gaussian_elimination #[
+  (#v[2, 1, -1], 8),
+  (#v[-3, -1, 2], -11),
+  (#v[-2, 1, 2], -3),
+] = some #v[2, 3, -1] := by native_decide
+
+end Gauss
