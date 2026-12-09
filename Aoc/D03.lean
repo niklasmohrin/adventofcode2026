@@ -4,17 +4,17 @@ import Mathlib.Data.Vector.Defs
 import Aoc.Utils
 open Aoc.Utils (Grid parse_grid)
 
-def count_squares (g : Grid h w) (spans_square : (Fin w × Fin h) → (Fin w × Fin h) → Bool) : Nat :=
+def count_squares (g : Grid h w Bool) (spans_square : (Fin w × Fin h) → (Fin w × Fin h) → Bool) : Nat :=
   let support := ((List.finRange h).flatMap fun y ↦ (List.finRange w).filterMap fun x ↦ if g y x then some (x, y) else none)
   (support.map (fun c₁ ↦ support.countP (fun c₂ ↦ spans_square c₁ c₂))).sum
 
 def solve₁ (s : String) : Option Nat := do
-  let ⟨_, _, g⟩ ← parse_grid s
+  let ⟨_, _, g⟩ ← parse_grid s (· == '#')
   -- Points are ends of diagonal
   count_squares g fun (x₁, y₁) (x₂, y₂) ↦ x₁ < x₂ ∧ y₁ < y₂ ∧ (x₂ - x₁ : Nat) = y₂ - y₁ ∧ g y₁ x₁ ∧ g y₁ x₂ ∧ g y₂ x₁ ∧ g y₂ x₂
 
 def solve₂ (s : String) : Option Nat := do
-  let ⟨h, w, g⟩ ← parse_grid s
+  let ⟨h, w, g⟩ ← parse_grid s (· == '#')
   -- Points are ends of side that, in clockwise direction, points to rightmost vertex
   -- (with tie braking towards vertical side, if square is axis-aligned)
   count_squares g fun (x₁, y₁) (x₂, y₂) ↦ x₁ ≤ x₂ ∧ y₁ < y₂ ∧ (
