@@ -17,30 +17,26 @@ def extend (s : Array Char) (length : Nat) := do
     round := round + 1
   some s'
 
-def extend_lazy (s : Array α) (length : Nat) : Option ((n : Nat) × (Fin n → Option α)):= do
-  let extend_once {n : Nat} (r : Nat) (f : Fin n → Option α) (i : Fin (n + r)) : Option α :=
-    if h : i < n then f ⟨i, h⟩ else
-      let i' := r - 1 + (n + r - 1) - i
-      i'.toFin? n >>= f
-      -- f ⟨i - n + (r - 1), by calc
-      --   i - n + (r - 1) < (n + r) - n + (r - 1) := by simp_all only [not_lt, add_tsub_cancel_left, add_lt_add_iff_right]; rw [Nat.sub_lt_iff_lt_add' h]; exact i.prop
-      --   _ = 2 * r - 1 := by simp_all only [not_lt, add_tsub_cancel_left]; exact Nat.self_add_sub_one r
-      --   _ ≤ n := hr.2
-      -- ⟩
-
-  let mut nf : Sigma (Fin · → Option α) := ⟨s.size, (some <| s.toVector.get ·)⟩
-  let mut round := 1
-  while nf.1 < length do
-    nf := ⟨_, extend_once round nf.2⟩
-    round := round + 1
-  some nf
-
+def extend_lazy (s : Fin n → α) (hn : 2 ≤ n) (l r : Nat) (hr : r ≠ 0 ∧ 2 * r - 1 ≤ n) : Fin l → α :=
+  if hl : l ≤ n then
+    (s <| ·.castLE hl)
+  else
+    let s' (i : Fin (n + r)) :=
+      if hi : i < n then
+        s ⟨i, hi⟩
+      else
+        s ⟨r - 1 + (n + r - 1) - i, by grind⟩
+    extend_lazy s' (Nat.le_add_right_of_le hn) l (r + 1) ⟨Nat.add_one_ne_zero r, by grind⟩
 
 def solve (s : String) (offset : Nat) : Option String := do
   let (seed, start, length) ← parse s
-  let start := start + offset
-  let ⟨n, s'⟩ ← extend_lazy seed.chars.toArray (start + length)
-  (← (← (List.range' (start - 1) length |>.mapM (·.toFin? n))) |>.mapM s') |> String.ofList
+  let start := start - 1 + offset
+  let a := seed.chars.toArray
+  if ha : 2 ≤ a.size then
+    let s' := extend_lazy (a[·]) ha (start + length) 1 (by grind)
+    List.finRange length |>.map (.natAdd start) |>.map s' |> String.ofList
+  else
+    none
 
 example : solve "
 Seed: abcde
