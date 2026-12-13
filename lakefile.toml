@@ -10,6 +10,7 @@ lean_exe = [
     { name = "d06", root = "Aoc.D06" },
     { name = "d07", root = "Aoc.D07" },
     { name = "d08", root = "Aoc.D08" },
+    { name = "d09", root = "Aoc.D09" },
 ]
 
 [[lean_lib]]
@@ -17,5 +18,10 @@ name = "Aoc"
 
 [[require]]
 name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "batteries"
 scope = "leanprover-community"
 rev = "v4.36.0"
